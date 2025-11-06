@@ -1,11 +1,9 @@
-version: "3.4"
-
 services:
   xinfinnetwork:
     image: xinfinorg/xdposchain:v2.7.0-beta
     volumes:
       - "./xdcchain-testnet:/work/xdcchain"
       - "./start-apothem.sh:/work/start.sh"
-    restart: "always"
+    restart: unless-stopped
     env_file: .env
     network_mode: "host"

@@ -1,50 +1,55 @@
 #!/bin/bash
 
-function installDocker(){
+set -e  # Exit on error
 
+# Check if already installed
+if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
+    echo "Docker and Docker Compose v2 are already installed."
+    docker --version
+    docker compose version | head -n1
+    exit 0
+fi
 
-    echo "Installing Docker"
+# Check sudo
+if [ "$EUID" -ne 0 ] && ! sudo -n true 2>/dev/null; then
+    echo "ERROR: This script requires sudo privileges."
+    exit 1
+fi
 
-    sudo apt-get update
+# Source system compatibility check
+source "$(dirname "$0")/check_system.sh"
 
-    sudo apt-get install \
-            apt-transport-https \
-            ca-certificates \
-            curl \
-            software-properties-common -y
+echo "Installing Docker and Docker Compose v2..."
 
-    curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
+# Install prerequisites
+sudo apt-get update
+sudo apt-get install -y \
+    apt-transport-https \
+    ca-certificates \
+    curl \
+    software-properties-common
 
-    sudo add-apt-repository \
-         "deb [arch=amd64] https://download.docker.com/linux/ubuntu \
-         $(lsb_release -cs) \
-         stable"
+# Add Docker repository
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
+sudo add-apt-repository \
+    "deb [arch=amd64] https://download.docker.com/linux/ubuntu \
+    $(lsb_release -cs) \
+    stable"
 
-    sudo apt-get update
+# Install Docker and Docker Compose plugin
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-compose-plugin
 
-    sudo apt-get install docker-ce -y
-    
-    curl -L "https://github.com/docker/compose/releases/download/1.27.4/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
-        
+# Start Docker service
+sudo systemctl start docker 2>/dev/null || true
+sudo systemctl enable docker 2>/dev/null || true
 
-    chmod +x /usr/local/bin/docker-compose
-    sleep 5
-    echo "Docker Installed successfully"
-}
-
-function init(){
-
-    if [ -z "$(which docker)" ]; then
-        installDocker
-    fi
-}
-
-
-function main(){
-
-    init
-    
-}
-
-main
+# Verify installation
+echo ""
+echo "Installation complete!"
+docker --version
+docker compose version | head -n1
+echo ""
+echo "Note: You may need to add your user to the docker group:"
+echo "  sudo usermod -aG docker \$USER"
 
