@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 echo "Upgrading XDC Network Configuration Scripts"
 cd testnet
 cp start-apothem.sh start-apothem.sh.tmp || true

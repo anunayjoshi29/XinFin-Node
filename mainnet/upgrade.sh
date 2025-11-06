@@ -13,6 +13,6 @@ mv .nodekey.bak .nodekey
 
 echo "Upgrading Docker Images"
 sudo docker pull xinfinorg/xdposchain:v2.4.0
-sudo docker-compose -f docker-compose.yml down
+bash docker-down.sh
 git pull
-sudo docker-compose -f docker-compose.yml up -d
+bash docker-up.sh

@@ -1,5 +1,3 @@
-version: "3.4"
-
 services:
   xinfinnetwork:
     image: xinfinorg/xdposchain:v2.4.2
@@ -10,7 +8,7 @@ services:
       - "./bootnodes.list:/work/bootnodes.list"
       - "./.pwd:/work/.pwd"
       - "/etc/localtime:/etc/localtime:ro"
-    restart: "always"
+    restart: unless-stopped
     env_file:
       - .env
     ports:
@@ -36,5 +34,6 @@ services:
       - "./xdcchain:/work/xdcchain:ro"
       - "./fluentd.conf:/fluentd/etc/fluent.conf:ro"
     depends_on:
-      - xinfinnetwork
-    restart: "always"
+      xinfinnetwork:
+        condition: service_healthy
+    restart: unless-stopped

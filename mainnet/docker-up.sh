@@ -1,10 +1,6 @@
 #!/bin/bash
 
-which docker-compose
+# Source common Docker check
+source "$(dirname "$0")/../setup/check_docker.sh"
 
-if [[ $? != 0 ]]; then
-    shopt -s expand_aliases
-    alias docker-compose='docker compose'
-fi
-
-docker-compose -f docker-compose.yml up -d --build --force-recreate
+docker compose -f docker-compose.yml up -d --build --force-recreate
